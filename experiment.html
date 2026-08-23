@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Site — Experiment</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .experiment-box {
+      background: #000;
+      border: 2px solid #33ff33;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Marquee scrolling text, old-school */
+    .marquee {
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .marquee span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scrollText 10s linear infinite;
+      color: #33ff33;
+      font-family: monospace;
+      font-size: 1.2rem;
+    }
+    @keyframes scrollText {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Bouncing DVD-style logo */
+    #bouncer {
+      position: relative;
+      height: 200px;
+      background: #000;
+      border: 2px solid #ffb703;
+      overflow: hidden;
+    }
+    #logo {
+      position: absolute;
+      font-family: monospace;
+      color: #ffb703;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    /* Visitor counter, old geocities style */
+    .counter {
+      font-family: 'Courier New', monospace;
+      background: #000;
+      color: #0f0;
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border: 2px solid #333;
+      letter-spacing: 3px;
+      font-size: 1.5rem;
+    }
+
+    /* Cursor trail canvas */
+    #trailCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .blink {
+      animation: blinker 1s step-start infinite;
+      color: red;
+      font-weight: bold;
+    }
+    @keyframes blinker {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="hack.html" class="logo">idlewood</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="notes.html">Notes</a></li>
+        <li><a href="experiment.html">Experiment</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Experiment Zone</h1>
+    <p class="blink">⚠ KELAP KELIP ⚠</p>
+
+    <div class="experiment-box marquee">
+      <span>Welcome to my AMAZING DIGITAL WEBSITE!!!!! feel free to look at it as hard as you can because we have most jaw-dropping, heart-stopping, MIND-BENDING features you've ever laid your eyes upon!!!</span>
+    </div>
+
+    <div id="bouncer">
+      <div id="logo">BINTANG</div>
+    </div>
+
+    <p style="margin-top:1rem;">nomer random:</p>
+    <div class="counter" id="visitorCount">000001</div>
+
+  </main>
+
+  <footer>
+    <p>&copy; 2026 My Site. All rights reserved.</p>
+  </footer>
+
+  <canvas id="trailCanvas"></canvas>
+
+  <script>
+    // --- Bouncing logo, DVD screensaver style ---
+    const logo = document.getElementById('logo');
+    const bouncer = document.getElementById('bouncer');
+    let x = 20, y = 20;
+    let dx = 2, dy = 2;
+
+    function animateLogo() {
+      const boxWidth = bouncer.clientWidth;
+      const boxHeight = bouncer.clientHeight;
+      const logoWidth = logo.offsetWidth;
+      const logoHeight = logo.offsetHeight;
+
+      x += dx;
+      y += dy;
+
+      if (x <= 0 || x + logoWidth >= boxWidth) {
+        dx *= -1;
+        logo.style.color = randomColor();
+      }
+      if (y <= 0 || y + logoHeight >= boxHeight) {
+        dy *= -1;
+        logo.style.color = randomColor();
+      }
+
+      logo.style.left = x + "px";
+      logo.style.top = y + "px";
+
+      requestAnimationFrame(animateLogo);
+    }
+
+    function randomColor() {
+      const colors = ["#ffb703", "#33ff33", "#ff4d4d", "#4da6ff", "#ff66cc"];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    animateLogo();
+
+    // --- Fake visitor counter, increments randomly like old sites ---
+    const counterEl = document.getElementById('visitorCount');
+    let visitors = Math.floor(Math.random() * 900) + 100;
+    counterEl.textContent = String(visitors).padStart(6, '0');
+
+    // --- Cursor trail effect ---
+    const canvas = document.getElementById('trailCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let trail = [];
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      trail.push({ x: e.clientX, y: e.clientY, life: 20 });
+    });
+
+    function drawTrail() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < trail.length; i++) {
+        const point = trail[i];
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(51, 255, 51, ${point.life / 20})`;
+        ctx.fill();
+        point.life -= 1;
+      }
+      trail = trail.filter(p => p.life > 0);
+      requestAnimationFrame(drawTrail);
+    }
+
+    drawTrail();
+  </script>
+
+  <div class="experiment-box">
+  <canvas id="dinoGame" width="600" height="150"></canvas>
+</div>
+
+<script>
+const dinoCanvas = document.getElementById('dinoGame');
+const dctx = dinoCanvas.getContext('2d');
+
+const groundY = 110;
+
+// Dino state
+const dino = {
+  x: 40,
+  y: groundY,
+  width: 20,
+  height: 22,
+  vy: 0,
+  jumping: false
+};
+
+const GRAVITY = 1.1;
+const JUMP_FORCE = -14;
+
+// Cactus state
+let cacti = [];
+let frame = 0;
+const speed = 4;
+
+function spawnCactus() {
+  cacti.push({
+    x: dinoCanvas.width,
+    y: groundY,
+    width: 10,
+    height: 20
+  });
+}
+
+function update() {
+  frame++;
+
+  if (frame % 90 === 0 && Math.random() > 0.3) {
+    spawnCactus();
+  }
+
+  if (dino.jumping) {
+    dino.y += dino.vy;
+    dino.vy += GRAVITY;
+    if (dino.y >= groundY) {
+      dino.y = groundY;
+      dino.jumping = false;
+      dino.vy = 0;
+    }
+  }
+
+  cacti.forEach(c => c.x -= speed);
+  cacti = cacti.filter(c => c.x + c.width > 0);
+
+  const nearest = cacti.find(c => c.x > dino.x);
+  if (nearest && !dino.jumping) {
+    const distance = nearest.x - dino.x;
+    if (distance < 90 && distance > 0) {
+      dino.jumping = true;
+      dino.vy = JUMP_FORCE;
+    }
+  }
+}
+
+function draw() {
+  dctx.clearRect(0, 0, dinoCanvas.width, dinoCanvas.height);
+
+  dctx.strokeStyle = "rgba(255,255,255,0.15)";
+  dctx.beginPath();
+  dctx.moveTo(0, groundY + dino.height);
+  dctx.lineTo(dinoCanvas.width, groundY + dino.height);
+  dctx.stroke();
+
+  dctx.fillStyle = "rgba(255,255,255,0.25)";
+  dctx.fillRect(dino.x, dino.y, dino.width, dino.height);
+
+  dctx.fillStyle = "rgba(255,255,255,0.25)";
+  cacti.forEach(c => {
+    dctx.fillRect(c.x, c.y, c.width, c.height);
+  });
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>

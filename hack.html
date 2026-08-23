@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSTEM ACCESS</title>
+  <style>
+    body {
+      background: #000;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      margin: 0;
+      padding: 2rem;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    #terminal {
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      position: relative;
+      z-index: 1;
+    }
+
+    #backLink {
+      display: none;
+      margin-top: 2rem;
+      color: #0f0;
+      text-decoration: underline;
+      font-family: 'Courier New', monospace;
+      position: relative;
+      z-index: 1;
+    }
+
+    #matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      opacity: 0.15;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+  <div id="terminal"></div>
+  <a href="index.html" id="backLink">[ press here to return to reality ]</a>
+
+  <script>
+    // --- Matrix falling code background ---
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = "アイウエオカキクケコ01001101$#@%&";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0,0,0,0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f0";
+      ctx.font = fontSize + "px monospace";
+      drops.forEach((y, i) => {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, y * fontSize);
+        if (y * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      });
+    }
+    setInterval(drawMatrix, 50);
+
+    // --- Fake terminal typing sequence ---
+    const lines = [
+      "> initializing connection...",
+      "> bypassing firewall... [OK]",
+      "> spoofing IP address... 192.168.13.37",
+      "> injecting payload...",
+      "> cracking password hash:",
+      "  ########## 100%",
+      "> ACCESS GRANTED",
+      "",
+      "> downloading mainframe database...",
+      "  [====================] 100%",
+      "",
+      "> WARNING: 3 agents detected nearby",
+      "> covering tracks...",
+      "> deleting logs...",
+      "> connection secure.",
+      "",
+      "welcome, operator.",
+      "read this quote before you go.",
+      "respect is everything.",
+      "-GTA 2",
+    ];
+
+    const terminal = document.getElementById('terminal');
+    let lineIndex = 0;
+
+    function typeNextLine() {
+      if (lineIndex >= lines.length) {
+        document.getElementById('backLink').style.display = 'inline-block';
+        return;
+      }
+
+      const p = document.createElement('div');
+      terminal.appendChild(p);
+
+      const currentLine = lines[lineIndex];
+      let charIndex = 0;
+
+      function typeChar() {
+        if (charIndex < currentLine.length) {
+          p.textContent += currentLine[charIndex];
+          charIndex++;
+          setTimeout(typeChar, 20);
+        } else {
+          lineIndex++;
+          setTimeout(typeNextLine, 200);
+        }
+      }
+
+      typeChar();
+    }
+
+    typeNextLine();
+  </script>
+</body>
+</html>
